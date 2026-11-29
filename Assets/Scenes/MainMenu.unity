@@ -8206,6 +8206,8 @@ MonoBehaviour:
   - rid: 7383931253208121344
   - rid: 8018933564291153988
   - rid: 8018933564291153989
+  - rid: 8627251594965024839
+  - rid: 8627251594965024840
   references:
     version: 2
     RefIds:
@@ -8219,6 +8221,12 @@ MonoBehaviour:
       type: {class: Modifier_BatteryLife, ns: , asm: Assembly-CSharp}
       data:
         startingCharges: 3
+    - rid: 8627251594965024839
+      type: {class: QuickResetModifier, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 8627251594965024840
+      type: {class: RandomObstaclesModifier, ns: , asm: Assembly-CSharp}
+      data: 
 --- !u!4 &371022375
 Transform:
   m_ObjectHideFlags: 0
@@ -46068,6 +46076,16 @@ MonoBehaviour:
     badge: CHALLENGE
     accent: {r: 0.6784314, g: 0.40472364, b: 0.12941176, a: 1}
     explanation: Lose upon failing 3 obstacles.
+  - modifierType: QuickResetModifier
+    title: RAGE BAIT
+    badge: BRUTAL
+    accent: {r: 0.6784314, g: 0.18823531, b: 0.12941177, a: 1}
+    explanation: The game instantly resets on every miss.
+  - modifierType: RandomObstaclesModifier
+    title: RANDOM OBSTACLES
+    badge: CHALLENGE
+    accent: {r: 0.6784314, g: 0.40472364, b: 0.12941176, a: 1}
+    explanation: 'Randomizes the obstacles '
 --- !u!1 &2083463063
 GameObject:
   m_ObjectHideFlags: 0

@@ -692,6 +692,13 @@ MonoBehaviour:
       sortByNumericName: 0
       frames: []
     FramesPerSecond: 12
+  randomPool:
+  - {fileID: 11400000, guid: df220faa4c0d5804d9e17746a4084b83, type: 2}
+  - {fileID: 11400000, guid: 56d1d929b40caf748be76a1945179db3, type: 2}
+  - {fileID: 11400000, guid: 80691a8ae2c4a0745987bedccbc21f97, type: 2}
+  - {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
+  - {fileID: 11400000, guid: ed2bbcac56f0dbc42b566163f4b76fad, type: 2}
+  randomizeObstacles: 0
   rhythmManager: {fileID: 1333327601}
   hideObstacles: 0
 --- !u!4 &381480584

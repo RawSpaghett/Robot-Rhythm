@@ -33,6 +33,14 @@ public class ObstacleSpawner : MonoBehaviour
 
     [Header("Art")]
     public ObstacleSprite[] levelSprites = new ObstacleSprite[0];
+    
+    [Header("Modifiers")]
+    [Tooltip("Types the random obstacles modifier swaps between. A charted obstacle is only randomized if its type is in here.")]
+    public ObstacleType[] randomPool = new ObstacleType[0];
+
+    // set by the random obstacles modifier when the level loads, resets with the scene
+    public bool randomizeObstacles;
+    
     [Header("Timing")]
     [SerializeField] private RhythmManager rhythmManager;
     private bool levelFinished;
@@ -41,6 +49,9 @@ public class ObstacleSpawner : MonoBehaviour
 
     // gets the next obstacle up in the list 
     private int nextIndex;
+
+    // the modifier flag arrives after Start on an additive load, so the swap waits for the first Update
+    private bool randomizeApplied;
 
     private List<ActiveObstacle> active = new List<ActiveObstacle>();
 
@@ -63,9 +74,65 @@ public class ObstacleSpawner : MonoBehaviour
             return;
         }
         BeatMap beatMap = rhythmManager.beatMap;
-
-        obstacles = new List<ObstaclePlacement>(beatMap.Obstacles);
+        
+        obstacles = CopyObstacles(beatMap.Obstacles);
         obstacles.Sort(CompareByBeat);
+    }
+
+    
+    // ObstaclePlacement is a class, so copying the list alone would still point at the BeatMap's
+    // own objects. Real copies keep runtime changes out of the saved chart.
+    private static List<ObstaclePlacement> CopyObstacles(List<ObstaclePlacement> source)
+    {
+        List<ObstaclePlacement> copies = new List<ObstaclePlacement>(source.Count);
+
+        foreach (ObstaclePlacement placement in source)
+        {
+            ObstaclePlacement copy = new ObstaclePlacement();
+            copy.Type = placement.Type;
+            copy.Beat = placement.Beat;
+            copies.Add(copy);
+        }
+
+        return copies;
+    }
+
+    // Keeps every beat and only changes what shows up on it.
+    private void RandomizeObstacleTypes()
+    {
+        if (randomPool == null || randomPool.Length == 0)
+        {
+            Debug.LogWarning("random obstacles is on but the pool is empty", this);
+            return;
+        }
+
+        int swapped = 0;
+
+        foreach (ObstaclePlacement placement in obstacles)
+        {
+            if (!InRandomPool(placement.Type))
+            {
+                continue;
+            }
+
+            placement.Type = randomPool[Random.Range(0, randomPool.Length)];
+            swapped++;
+        }
+
+        Debug.Log("randomized " + swapped + " of " + obstacles.Count);
+    }
+
+    private bool InRandomPool(ObstacleType type)
+    {
+        for (int i = 0; i < randomPool.Length; i++)
+        {
+            if (randomPool[i] == type)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void Update()
@@ -77,6 +144,13 @@ public class ObstacleSpawner : MonoBehaviour
 
         double currentTime = rhythmManager.SongTime;
         float currentBeat = (float)(currentTime / rhythmManager.beatMap.SecondsPerBeat);
+
+        // nothing has spawned yet this frame, so the list is still safe to rewrite
+        if (!randomizeApplied)
+        {
+            randomizeApplied = true;
+            if (randomizeObstacles) RandomizeObstacleTypes();
+        }
 
         SpawnNextObstacle(currentBeat);
         MoveObstacles(currentBeat, currentTime);
