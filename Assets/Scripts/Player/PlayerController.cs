@@ -9,7 +9,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private InputManager inputManager;
     [SerializeField] private ActionManager actionManager;
 
-    [Tooltip("Optional player timing/animation bridge. Assign it to enable judged variations.")]
     [SerializeField] private PlayerTimingFeedback timingFeedback;
 
     [SerializeField, Range(0f, 1f)]
@@ -20,6 +19,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private string duckID;
 
     private InputManager.Direction heldDirection = InputManager.Direction.None;
+
+    [SerializeField] private ModifierManager modifierManager;
 
     private void Awake()
     {
@@ -50,16 +51,16 @@ public class PlayerController : MonoBehaviour
     {
         heldDirection = direction;
         if (actionManager != null)
-            actionManager.SetLongJumpCharging(direction == InputManager.Direction.Up);
+            actionManager.SetLongJumpCharging(MapDirection(direction) == InputManager.Direction.Up);
     }
 
     private void Update()
     {
         // Retry a rejected preview if a previous action ends during the upward hold.
         // InputManager owns all pointer, UI, threshold and direction detection.
-        if (heldDirection != InputManager.Direction.Up) return;
+        if (MapDirection(heldDirection) != InputManager.Direction.Up) return;
         if (inputManager == null || !inputManager.isActiveAndEnabled ||
-            inputManager.HeldDirection != InputManager.Direction.Up ||
+            MapDirection(inputManager.HeldDirection) != InputManager.Direction.Up ||
             Time.timeScale <= 0f || AudioListener.pause || !Application.isFocused)
         {
             HandleHeldDirection(InputManager.Direction.None);
@@ -70,6 +71,8 @@ public class PlayerController : MonoBehaviour
 
     private void ProcessDirection(InputManager.Direction direction) //calls according swipe functions
     {
+        direction = MapDirection(direction);
+
         switch (direction)
         {
             case InputManager.Direction.Up:
@@ -93,6 +96,23 @@ public class PlayerController : MonoBehaviour
     private void Jump()
     {
         RequestAction(RobotActionType.Jump);
+    }
+
+
+    private InputManager.Direction MapDirection(InputManager.Direction direction)
+    {
+        if (modifierManager == null ||
+            !modifierManager.isActiveAndEnabled ||
+            modifierManager.activeModifiers == null)
+            return direction;
+
+        foreach (ModifierBase modifier in modifierManager.activeModifiers)
+        {
+            if (modifier is Modifier_MirrorControls mirror)
+                return mirror.MapDirection(direction);
+        }
+
+        return direction;
     }
 
     private void RequestAction(RobotActionType action, float charge = 0f)

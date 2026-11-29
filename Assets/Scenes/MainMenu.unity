@@ -8204,12 +8204,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModifierDatabase
   modifierLoader:
   - rid: 7383931253208121344
+  - rid: 8018933564291153988
+  - rid: 8018933564291153989
   references:
     version: 2
     RefIds:
     - rid: 7383931253208121344
       type: {class: Modifier_Brutal, ns: , asm: Assembly-CSharp}
       data: 
+    - rid: 8018933564291153988
+      type: {class: Modifier_MirrorControls, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 8018933564291153989
+      type: {class: Modifier_BatteryLife, ns: , asm: Assembly-CSharp}
+      data:
+        startingCharges: 3
 --- !u!4 &371022375
 Transform:
   m_ObjectHideFlags: 0
@@ -17977,7 +17986,7 @@ MonoBehaviour:
   - {r: 0.25882354, g: 0.28627452, b: 0.32941177, a: 1}
   - {r: 0.5372549, g: 0.34509805, b: 0.14509805, a: 1}
   - {r: 0.11764706, g: 0.43529412, b: 0.5686275, a: 1}
-  - {r: 0.215686275, g: 0.384313725, b: 0.250980392, a: 1}
+  - {r: 0.21568628, g: 0.38431373, b: 0.25098038, a: 1}
   - {r: 0.4392157, g: 0.24313726, b: 0.60784316, a: 1}
   - {r: 0.5803922, g: 0.35686275, b: 0.050980393, a: 1}
 --- !u!4 &774396168
@@ -46049,6 +46058,16 @@ MonoBehaviour:
     badge: BRUTAL
     accent: {r: 0.6784314, g: 0.1882353, b: 0.12941177, a: 1}
     explanation: Obstacles become invisible. Follow the rhythm and your robot team.
+  - modifierType: Modifier_MirrorControls
+    title: Mirrored
+    badge: BRUTAL
+    accent: {r: 0.6784314, g: 0.1882353, b: 0.12941177, a: 1}
+    explanation: Swipe directions are inverted.
+  - modifierType: Modifier_BatteryLife
+    title: Battery Life
+    badge: CHALLENGE
+    accent: {r: 0.6784314, g: 0.40472364, b: 0.12941176, a: 1}
+    explanation: Lose upon failing 3 obstacles.
 --- !u!1 &2083463063
 GameObject:
   m_ObjectHideFlags: 0
