@@ -19,19 +19,24 @@ public class ModifierCardLayout : LayoutGroup
     public override void CalculateLayoutInputHorizontal()
     {
         base.CalculateLayoutInputHorizontal();
-        columns = rectChildren.Count > 1 && rectTransform.rect.width >= minimumCardWidth * 2 + spacing ? 2 : 1;
+        float availableWidth = Mathf.Max(0, rectTransform.rect.width - padding.horizontal);
+        int fittingColumns = Mathf.Max(1, Mathf.FloorToInt((availableWidth + spacing) / (minimumCardWidth + spacing)));
+        int desiredColumns = rectChildren.Count >= 5 || rectChildren.Count == 3 ? 3 : rectChildren.Count > 1 ? 2 : 1;
+        columns = Mathf.Min(fittingColumns, desiredColumns);
         SetLayoutInputForAxis(0, 0, 1, 0);
     }
 
     public override void SetLayoutHorizontal()
     {
-        float width = (rectTransform.rect.width - spacing * (columns - 1)) / columns;
+        float width = (rectTransform.rect.width - padding.horizontal - spacing * (columns - 1)) / columns;
         if (columns == 1) width = Mathf.Min(width, singleCardWidth);
         for (int i = 0; i < rectChildren.Count; i++)
         {
             int rowCount = Mathf.Min(columns, rectChildren.Count - (i / columns) * columns);
             float left = (rectTransform.rect.width - rowCount * width - (rowCount - 1) * spacing) * .5f;
             SetChildAlongAxis(rectChildren[i], 0, left + (i % columns) * (width + spacing), width);
+            var card = rectChildren[i].GetComponent<ModifierCardView>();
+            if (card != null) { card.Arrange(width); continue; }
             var label = rectChildren[i].GetComponentInChildren<Text>();
             if (label != null)
             {
@@ -53,22 +58,50 @@ public class ModifierCardLayout : LayoutGroup
             float height = minimumHeight;
             for (int j = i; j < Mathf.Min(i + columns, rectChildren.Count); j++)
             {
-                var label = rectChildren[j].GetComponentInChildren<Text>();
-                if (label != null) height = Mathf.Max(height, label.preferredHeight + 56);
+                var card = rectChildren[j].GetComponent<ModifierCardView>();
+                if (card != null) height = Mathf.Max(height, card.Arrange(rectChildren[j].rect.width));
+                else
+                {
+                    var label = rectChildren[j].GetComponentInChildren<Text>();
+                    if (label != null) height = Mathf.Max(height, label.preferredHeight + 56);
+                }
             }
             rowHeights.Add(height);
             rowsHeight += height;
         }
-        rowsHeight += Mathf.Max(0, rowHeights.Count - 1) * spacing;
+        rowsHeight += Mathf.Max(0, rowHeights.Count - 1) * spacing + padding.vertical;
         SetLayoutInputForAxis(Mathf.Max(ViewportHeight, rowsHeight), Mathf.Max(ViewportHeight, rowsHeight), 0, 1);
         if (browseHint != null)
             browseHint.text = rectChildren.Count == 0 ? "NO MODIFIERS AVAILABLE" : rowsHeight > ViewportHeight + 1
-                ? "SWIPE TO SEE MORE" : rectChildren.Count + (rectChildren.Count == 1 ? " MODIFIER AVAILABLE" : " MODIFIERS AVAILABLE");
+                ? string.Empty : rectChildren.Count + (rectChildren.Count == 1 ? " MODIFIER AVAILABLE" : " MODIFIERS AVAILABLE");
+    }
+
+    private RectMask2D edgeMask;
+    private ScrollRect scroll;
+    private Canvas ownerCanvas;
+
+    private void LateUpdate()
+    {
+        if (!edgeMask) edgeMask = transform.parent.GetComponent<RectMask2D>();
+        if (!scroll) scroll = transform.parent.GetComponent<ScrollRect>();
+        if (!ownerCanvas) ownerCanvas = GetComponentInParent<Canvas>();
+        if (!edgeMask || !scroll || !ownerCanvas) return;
+
+        float overflow = Mathf.Max(0, rectTransform.rect.height - ViewportHeight);
+        float position = Mathf.Clamp01(scroll.verticalNormalizedPosition);
+        const float fade = 34f;
+        float above = Mathf.Min(fade, overflow * (1 - position));
+        float below = Mathf.Min(fade, overflow * position);
+        // Ease out each soft edge as the last pixels on that side come into view.
+        Vector4 padding = overflow > 1 ? new Vector4(0, below - fade, 0, above - fade) : Vector4.zero;
+        int softness = overflow > 1 ? Mathf.RoundToInt(fade * ownerCanvas.scaleFactor * 2) : 0;
+        if (edgeMask.padding != padding) edgeMask.padding = padding;
+        if (edgeMask.softness.y != softness) edgeMask.softness = new Vector2Int(0, softness);
     }
 
     public override void SetLayoutVertical()
     {
-        float top = Mathf.Max(0, (ViewportHeight - rowsHeight) * .5f);
+        float top = padding.top + Mathf.Max(0, (ViewportHeight - rowsHeight) * .5f);
         for (int row = 0; row < rowHeights.Count; row++)
         {
             for (int i = row * columns; i < Mathf.Min((row + 1) * columns, rectChildren.Count); i++)

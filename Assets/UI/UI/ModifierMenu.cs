@@ -21,11 +21,16 @@ public class ModifierMenu : MonoBehaviour
         public string badge;
         public Color accent = new Color32(173, 48, 33, 255);
         [TextArea] public string explanation;
+        [Tooltip("Exact modifier class names that cannot be selected with this card.")]
+        public string[] incompatibleTypes;
     }
     public Description[] descriptions;
     private string scenePath;
     private readonly List<ModifierBase> selected = new List<ModifierBase>();
     private static ModifierBase[] selection;
+    private readonly List<ModifierBase> available = new List<ModifierBase>();
+    private readonly Dictionary<ModifierBase, ModifierCardView> cards = new Dictionary<ModifierBase, ModifierCardView>();
+    private readonly Dictionary<ModifierBase, string> titles = new Dictionary<ModifierBase, string>();
 
     public static bool HasModifiers => selection != null && selection.Length > 0;
 
@@ -44,22 +49,31 @@ public class ModifierMenu : MonoBehaviour
         if (ui.IsTransitioning) return;
         scenePath = path;
         selected.Clear();
+        cards.Clear();
+        titles.Clear();
+        available.Clear();
         foreach (Transform child in options)
             if (child != optionTemplate.transform) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
         var database = ModifierDatabase.Instance;
-        var available = new HashSet<ModifierBase>();
+        var types = new HashSet<System.Type>();
         if (database != null && database.modifierLoader != null)
             foreach (var modifier in database.modifierLoader)
-                if (modifier != null) available.Add(modifier);
+                if (modifier != null && types.Add(modifier.GetType())) available.Add(modifier);
         if (database != null)
-            foreach (var modifier in database.ModifierLibrary.Values)
-                if (modifier != null) available.Add(modifier);
+        {
+            var extraTypes = new List<string>(database.ModifierLibrary.Keys);
+            extraTypes.Sort(System.StringComparer.Ordinal);
+            foreach (var key in extraTypes)
+            {
+                var modifier = database.ModifierLibrary[key];
+                if (modifier != null && types.Add(modifier.GetType())) available.Add(modifier);
+            }
+        }
         foreach (var modifier in available)
         {
             var button = Instantiate(optionTemplate, options);
             button.gameObject.SetActive(true);
-            var text = button.GetComponentInChildren<Text>();
-            string label = modifier.GetType().Name.Replace("Modifier_", "").Replace("_", " ");
+            string label = System.Text.RegularExpressions.Regex.Replace(modifier.GetType().Name.Replace("Modifier_", "").Replace("Modifier", ""), "(?<=[a-z])(?=[A-Z])", " ").Replace("_", " ");
             string explanation = "Select to enable this modifier for the run.";
             string badge = "CHALLENGE";
             Color accent = new Color32(173, 48, 33, 255);
@@ -72,29 +86,58 @@ public class ModifierMenu : MonoBehaviour
                     explanation = description.explanation;
                     break;
                 }
-            text.text = OptionText(label, explanation, badge, accent, false);
+            if (modifier is Modifier_BatteryLife battery)
+                explanation = "Start with " + Mathf.Max(1, battery.startingCharges) + " charges. Failed obstacles cost a charge. The run ends when they run out.";
+            var card = button.gameObject.AddComponent<ModifierCardView>();
+            card.Configure(label, badge, explanation, accent, modifier.GetType().Name);
+            cards.Add(modifier, card);
+            titles.Add(modifier, label);
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() =>
             {
                 if (selected.Contains(modifier)) selected.Remove(modifier);
-                else selected.Add(modifier);
-                text.text = OptionText(label, explanation, badge, accent, selected.Contains(modifier));
-                button.targetGraphic.color = selected.Contains(modifier) ? new Color32(255, 211, 107, 255) : new Color32(255, 240, 208, 255);
+                else if (BlockedBy(modifier) == null) selected.Add(modifier);
+                RefreshCards();
                 RefreshSummary();
                 preferences.PlayClick();
             });
         }
+        RefreshCards();
         if (playButton != null) playButton.interactable = !string.IsNullOrEmpty(scenePath);
         var scroll = options.GetComponentInParent<ScrollRect>();
-        if (scroll != null) { scroll.StopMovement(); scroll.verticalNormalizedPosition = 1; }
-        LayoutRebuilder.MarkLayoutForRebuild(options);
+        if (scroll != null) scroll.StopMovement();
         RefreshSummary();
         ui.SwitchMenuContent(levelPanel, panel);
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(options);
+        if (scroll != null) scroll.verticalNormalizedPosition = 1;
     }
 
-    static string OptionText(string title, string explanation, string badge, Color accent, bool enabled)
+    private string BlockedBy(ModifierBase candidate)
     {
-        return "<color=#" + ColorUtility.ToHtmlStringRGB(accent) + "><size=34><b>" + title + "</b></size>\n<size=14>" + badge + "</size></color>  <size=16>" + (enabled ? "[ ON ]" : "[ OFF ]") + "</size>\n<size=16>" + explanation + "</size>";
+        foreach (var other in selected)
+            if (other != candidate && Conflicts(candidate, other)) return titles[other];
+        return null;
+    }
+
+    private bool Conflicts(ModifierBase first, ModifierBase second)
+    {
+        if ((first is Modifier_BatteryLife && second is QuickResetModifier) ||
+            (second is Modifier_BatteryLife && first is QuickResetModifier)) return true;
+        if (descriptions != null) foreach (var description in descriptions)
+        {
+            if (description.incompatibleTypes == null) continue;
+            string other = description.modifierType == first.GetType().Name ? second.GetType().Name
+                : description.modifierType == second.GetType().Name ? first.GetType().Name : null;
+            if (other != null && System.Array.IndexOf(description.incompatibleTypes, other) >= 0) return true;
+        }
+        return false;
+    }
+
+    private void RefreshCards()
+    {
+        foreach (var entry in cards) entry.Value.SetState(selected.Contains(entry.Key), BlockedBy(entry.Key));
+        LayoutRebuilder.MarkLayoutForRebuild(options);
     }
 
     void RefreshSummary()

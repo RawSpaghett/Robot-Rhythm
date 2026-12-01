@@ -22,6 +22,7 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private ModifierManager modifierManager;
 
+    public SpriteRenderer VisualRenderer => actionManager != null ? actionManager.VisualRenderer : null;
     private void Awake()
     {
         inputManager = GetComponent<InputManager>();

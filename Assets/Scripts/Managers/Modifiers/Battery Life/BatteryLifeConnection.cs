@@ -4,7 +4,7 @@ public class BatteryLifeConnection : MonoBehaviour
 {
     [SerializeField] private ModifierManager modifierManager;
 
-    private Modifier_BatteryLife battery;
+    private float finishAt;
     private bool endRequested;
     private bool endHandled;
 
@@ -20,10 +20,7 @@ public class BatteryLifeConnection : MonoBehaviour
     {
         ObstacleBase.OnObstacleResolved -= HandleObstacleResolved;
 
-        if (battery != null)
-            battery.OnDepleted -= HandleDepleted;
 
-        battery = null;
         endRequested = false;
     }
 
@@ -51,38 +48,27 @@ public class BatteryLifeConnection : MonoBehaviour
         // Only receive obstacles belonging to this gameplay scene.
         if (obstacle == null ||
             obstacle.gameObject.scene != gameObject.scene ||
-            endHandled)
+            endRequested || endHandled)
             return;
 
-        Modifier_BatteryLife selectedBattery = FindSelectedBattery();
+        var battery = FindSelectedBattery();
+        if (battery == null || !battery.ApplyObstacleResult(result) || !battery.IsDepleted)
+            return;
 
-        // Connect to the selected instance, avoiding duplicate subscriptions.
-        if (battery != selectedBattery)
-        {
-            if (battery != null)
-                battery.OnDepleted -= HandleDepleted;
+        // Misses already play the impact in ObstacleBase before it publishes the result.
+        if (result != ObstacleResult.Missed && FXManager.Instance != null)
+            FXManager.Instance.PlaySFX("fail");
 
-            battery = selectedBattery;
-
-            if (battery != null)
-                battery.OnDepleted += HandleDepleted;
-        }
-
-        if (battery != null)
-            battery.ApplyObstacleResult(result);
-    }
-
-    private void HandleDepleted()
-    {
+        var clip = AudioFXDatabase.Instance != null ? AudioFXDatabase.Instance.GetClip("fail") : null;
+        finishAt = Time.time + Mathf.Max(.35f, clip != null ? clip.length : 0f) + .08f;
         endRequested = true;
     }
-
     private void LateUpdate()
     {
-        if (!endRequested || endHandled)
+        if (!endRequested || endHandled || Time.time < finishAt)
             return;
 
-        // Allow the obstacle's scoring listeners to finish before ending.
+        // Leave the empty battery visible until the final impact has played.
         GameManager game = GameManager.Instance;
 
         if (game == null ||

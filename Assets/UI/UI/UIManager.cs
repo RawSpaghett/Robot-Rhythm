@@ -74,6 +74,7 @@ public class UIManager : MonoBehaviour
 
     private void Start()
     {
+        if (playHud.GetComponent<BatteryLifeDisplay>() == null) playHud.AddComponent<BatteryLifeDisplay>();
         SetVolume(menu.UiVolume);
         transitionCover.gameObject.SetActive(false);
         countdownPanel.SetActive(false);

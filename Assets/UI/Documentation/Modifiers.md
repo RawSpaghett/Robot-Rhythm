@@ -12,12 +12,14 @@ A modifier must inherit ModifierBase, have [System.Serializable], and implement 
 
 On ModifierMenu, add a matching entry under Descriptions: use the exact class name for modifierType, the player-facing name for title, a short subtitle for badge, an accent color, and an explanation. NO SIGHT is the displayed name for the existing Modifier_Brutal class.
 
-One card is wider and centered. Two sit side by side. Three have a centered last row. Four use a two-by-two layout. Larger lists scroll without shrinking the text. Longer descriptions can increase card height.
+One card is wider and centered. Two sit side by side. Three use three columns when space permits, otherwise a centered last row. Four use two columns. Larger lists use up to three columns, depending on available width, and scroll without shrinking the text. Longer descriptions increase the whole row's height. Names, category badges, descriptions, and selection states have separate text areas. Database order is preserved; duplicate types are omitted.
+
+Battery Life and Rage Bait cannot be selected together. The unavailable card explains which selection blocks it. For future incompatible modifiers, add the exact other class name to incompatibleTypes in either card's Description entry; the UI checks both directions.
+
+BatteryLifeDisplay follows the player robot with a three-section battery. Its four images represent the remaining fraction of the configured starting charges. When the last charge is spent, BatteryLifeConnection leaves time for the impact sound before opening Level Over.
+
+To give a new modifier a card icon, place a square transparent PNG in Assets/UI/Resources/ModifierIcons using the exact modifier class name. Cards without artwork keep the full header width for their title.
 
 ## Records and unlocks
 
 Modifiers are a separate game mode. Modified runs display score and accuracy, but do not save standard records, award standard perfect ribbons, or unlock skins. Standard runs keep the existing behavior.
-
-## Gameplay issue found in Android testing
-
-No Sight selection reaches the modifier system, but obstacles can remain visible. Modifier_Brutal.Enabled() clears levelSprites[].Sprite. ObstacleSpawner.ChangeSprite() only replaces the prefab sprite when that value is not null, so a cleared override leaves the default art visible. Animated obstacles also have their own art path. The programmers need to handle hiding the rendered obstacle in the gameplay implementation; the menu does not control obstacle rendering.

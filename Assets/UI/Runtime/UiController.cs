@@ -35,6 +35,9 @@ namespace RobotRhythm.UI
 
         private const string VolumeKey = "rr.ui.v1.volume";
         private const string MotionKey = "rr.ui.v1.motion";
+        private const string SkipStudioKey = "rr.ui.skipStudioSplash";
+        public static bool SkipStudioSplash => PlayerPrefs.GetInt(SkipStudioKey, 0) == 1;
+        private Text splashLabel;
         private AudioSource audioSource;
         private AudioClip defaultClick;
 
@@ -80,6 +83,7 @@ namespace RobotRhythm.UI
             if (clickSound == null)
                 defaultClick = CreateDefaultClick();
 
+            CreateSplashSetting();
             SelectRoute(Route);
             SelectPackage(Package);
             UpdateSettings();
@@ -161,6 +165,27 @@ namespace RobotRhythm.UI
             UpdateSettings();
         }
 
+        private void CreateSplashSetting()
+        {
+            var motion = motionLabel.GetComponentInParent<Button>(true);
+            var splash = Instantiate(motion, motion.transform.parent);
+            splash.name = "Skip Studio Splash";
+            var motionRect = (RectTransform)motion.transform;
+            float offset = motionRect.rect.width * .51f;
+            motionRect.anchoredPosition -= Vector2.right * offset;
+            ((RectTransform)splash.transform).anchoredPosition += Vector2.right * offset;
+            splashLabel = splash.transform.Find(motionLabel.name).GetComponent<Text>();
+            splash.onClick = new Button.ButtonClickedEvent();
+            splash.onClick.AddListener(ToggleStudioSplash);
+        }
+
+        private void ToggleStudioSplash()
+        {
+            PlayerPrefs.SetInt(SkipStudioKey, SkipStudioSplash ? 0 : 1);
+            PlayerPrefs.Save();
+            UpdateSettings();
+        }
+
         public void ToggleReducedMotion()
         {
             ReducedMotion = !ReducedMotion;
@@ -174,6 +199,7 @@ namespace RobotRhythm.UI
             if (effectsValue) effectsValue.text = Mathf.RoundToInt(EffectsVolume * 100) + "%";
             if (musicValue) musicValue.text = Mathf.RoundToInt(MusicVolume * 100) + "%";
             volumeValue.text = Mathf.RoundToInt(UiVolume * 100f) + "%";
+            if (splashLabel) splashLabel.text = SkipStudioSplash ? "SKIP STUDIO SPLASH: ON" : "SKIP STUDIO SPLASH: OFF";
             motionLabel.text = ReducedMotion ? "REDUCED MOTION: ON" : "REDUCED MOTION: OFF";
         }
 

@@ -7,7 +7,7 @@ using RobotRhythm.UI;
 public class StudioSplash : MonoBehaviour
 {
     public static bool Playing { get; private set; }
-    public static void Prepare() { Playing = true; }
+    public static void Prepare(bool play) { Playing = play; }
     private const float FadeIn = .95f;
     private const float LaughAt = 7.035167f;
     private const float PresentsAt = 8.935167f;
