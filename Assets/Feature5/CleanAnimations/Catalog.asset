@@ -633,6 +633,8 @@ MonoBehaviour:
     resourceFolder: SkinAnimations/1b1f740b34ed3054dbbe864b69a150bd
   - sourceName: jump_color_red1
     resourceFolder: SkinAnimations/ed2aa3308c0d4c146abcf2b5bfa8ea6e
+  - sourceName: BatterySadPose
+    resourceFolder: SkinAnimations/b571b0a07b1541fdbc25495a32fa7ef3
   - sourceName: jump_color_red10
     resourceFolder: SkinAnimations/86f2ad52933e11a4e88ca246abdf0fa6
   - sourceName: jump_color_red11

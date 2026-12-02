@@ -58,3 +58,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BatteryLifeConnection
   modifierManager: {fileID: 2128590251708339121}
+  playerMissPose: {fileID: -3928312673004004637, guid: b571b0a07b1541fdbc25495a32fa7ef3, type: 3}

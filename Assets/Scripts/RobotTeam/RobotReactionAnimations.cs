@@ -19,6 +19,7 @@ public class RobotReactionAnimations
     [NonSerialized] private float activeDuration;
     [NonSerialized] private int currentFrame;
     public bool IsPlaying { get; private set; }
+    public Sprite[] FailedFrames => failedSheet != null && failedSheet.IsValid ? failedSheet.Frames : null;
 
     public void Initialize(SpriteRenderer target)
     {

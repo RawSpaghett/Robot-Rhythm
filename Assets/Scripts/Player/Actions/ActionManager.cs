@@ -11,6 +11,8 @@ public class ActionManager : MonoBehaviour
     [SerializeField] private SpriteRenderer robotRenderer;
 
     public SpriteRenderer VisualRenderer => robotRenderer;
+    public Sprite[] BrakeFrames => brake.GetAnimationFrames(RobotTimingVisual.Default);
+    public Sprite[] AngryFrames => reactionAnimations.FailedFrames ?? brake.GetAnimationFrames(RobotTimingVisual.Failed);
     [Header("Action Settings")]
     [SerializeField] private RobotJump jump = new RobotJump();
     [SerializeField] private RobotDuck duck = new RobotDuck();
