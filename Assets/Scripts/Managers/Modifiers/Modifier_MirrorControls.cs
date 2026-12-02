@@ -5,7 +5,7 @@ public class Modifier_MirrorControls : ModifierBase
 {
     public override void Enabled() { }
 
-    public override multiplier = 1.5f;
+    public override float multiplier => 1.5f;
 
     public InputManager.Direction MapDirection(InputManager.Direction direction)
     {
