@@ -6309,6 +6309,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3930175296746745961, guid: 897d4ab1ea6226544ab55f68ad5d6b16, type: 3}
   m_PrefabInstance: {fileID: 1552043228}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1552043230 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2128590251708339121, guid: 897d4ab1ea6226544ab55f68ad5d6b16, type: 3}
+  m_PrefabInstance: {fileID: 1552043228}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f92e65335d3294ad7ada5192ccf2974a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModifierManager
 --- !u!1 &1595840563
 GameObject:
   m_ObjectHideFlags: 0
@@ -12419,6 +12430,10 @@ PrefabInstance:
       propertyPath: actionManager
       value: 
       objectReference: {fileID: 2097325184}
+    - target: {fileID: 1060797237750742584, guid: ca6931ff4b8704cb5b5fa748064b47b0, type: 3}
+      propertyPath: modifierManager
+      value: 
+      objectReference: {fileID: 1552043230}
     - target: {fileID: 1319650868729156626, guid: ca6931ff4b8704cb5b5fa748064b47b0, type: 3}
       propertyPath: m_Name
       value: InputManager
