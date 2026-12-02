@@ -4,8 +4,12 @@ using System;
 [Serializable]
 public class Modifier_Brutal: ModifierBase
 {
-    public override float multiplier => 1.5f;
-    public override bool isExclusive => false;
+    public Modifier_Brutal()
+    {
+        multiplier = 1.5f;
+        isExclusive = true;
+    }
+  
 
     public override void Enabled()
     {

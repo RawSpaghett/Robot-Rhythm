@@ -1,9 +1,9 @@
 using UnityEngine;
 
 [System.Serializable]
-public abstract class ModifierBase
+public class ModifierBase
 {
-    public abstract void Enabled();
-    public virtual float multiplier = 1f;
-    public virtual bool isExclusive = false;
+    public virtual void Enabled() { }
+    public float multiplier = 1f;
+    public bool isExclusive = false;
 }
