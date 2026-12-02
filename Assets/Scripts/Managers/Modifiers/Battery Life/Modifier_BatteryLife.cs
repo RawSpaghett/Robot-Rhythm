@@ -8,6 +8,9 @@ public class Modifier_BatteryLife : ModifierBase
     [NonSerialized] private int remainingCharges;
     [NonSerialized] private bool initialized;
 
+    public override float multiplier = 1.5f;
+    public override bool isExclusive = true;
+
     public int RemainingCharges => remainingCharges;
     public bool IsInitialized => initialized;
     public bool IsDepleted => initialized && remainingCharges <= 0;
