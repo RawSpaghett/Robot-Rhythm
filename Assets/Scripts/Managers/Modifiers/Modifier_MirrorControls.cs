@@ -3,9 +3,13 @@ using System;
 [Serializable]
 public class Modifier_MirrorControls : ModifierBase
 {
-    public override void Enabled() { }
+    public Modifier_MirrorControls()
+    {
+        multiplier = 1f;
+        isExclusive = false;
+    }
 
-    public override float multiplier => 1.5f;
+    public override void Enabled() { }
 
     public InputManager.Direction MapDirection(InputManager.Direction direction)
     {

@@ -6,6 +6,14 @@ using UnityEngine;
 [System.Serializable]
 public class QuickResetModifier : ModifierBase
 {
+
+    public QuickResetModifier()
+    {
+        multiplier = 1.5f;
+    }
+
+
+
     public override void Enabled()
     {
         // no disable hook, so take the old one off before adding it again or they stack up
