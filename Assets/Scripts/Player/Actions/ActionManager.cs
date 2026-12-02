@@ -10,6 +10,7 @@ public class ActionManager : MonoBehaviour
     [SerializeField] private Transform robotVisual;
     [SerializeField] private SpriteRenderer robotRenderer;
 
+    public SpriteRenderer VisualRenderer => robotRenderer;
     [Header("Action Settings")]
     [SerializeField] private RobotJump jump = new RobotJump();
     [SerializeField] private RobotDuck duck = new RobotDuck();

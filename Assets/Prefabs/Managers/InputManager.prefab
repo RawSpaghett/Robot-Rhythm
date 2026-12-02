@@ -127,3 +127,4 @@ MonoBehaviour:
   jumpID: jump
   chargeJumpID: NA
   duckID: duck
+  modifierManager: {fileID: 2128590251708339121, guid: 897d4ab1ea6226544ab55f68ad5d6b16, type: 3}

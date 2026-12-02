@@ -19,9 +19,9 @@ public class ScoreDisplay : MonoBehaviour
     [SerializeField] private RatingStar[] resultStars;
     [SerializeField] private Text accuracyText;
     [SerializeField] private Text deliveryReview;
-    [SerializeField] private float[] starThresholds = { 0.5f, 0.65f, 0.8f, 0.9f, 0.98f };
+    [SerializeField] private float[] starThresholds = { .2f, .4f, .6f, .8f, .98f };
 
-    [SerializeField] private float[] halfStarThresholds = { .25f, .575f, .725f, .85f, .94f };
+    [SerializeField] private float[] halfStarThresholds = { .1f, .3f, .5f, .7f, .9f };
 
     [System.Serializable]
     private class AccuracyBand
@@ -77,6 +77,15 @@ public class ScoreDisplay : MonoBehaviour
     private float resultTime;
     private bool showingResults;
     private bool animatingResult;
+    private Vector3 accuracyScale;
+    private float accuracyPulse = 1f;
+    private float lastAccuracy;
+
+    private void Awake()
+    {
+        if (liveAccuracy == null) return;
+        accuracyScale = liveAccuracy.rectTransform.localScale;
+    }
 
     public void Bind(ScoreManager value)
     {
@@ -85,6 +94,8 @@ public class ScoreDisplay : MonoBehaviour
         source = value;
         lastScore = source != null ? source.score : 0f;
         lastResolved = source != null ? source.ResolvedObstacles : 0;
+        lastAccuracy = source != null ? source.AverageAccuracy : 0f;
+        accuracyPulse = 1f;
         UpdateLiveAccuracy();
         showingResults = false;
         animatingResult = false;
@@ -139,10 +150,18 @@ public class ScoreDisplay : MonoBehaviour
         {
             lastScore = source.score;
             lastResolved = source.ResolvedObstacles;
+            if (source.AverageAccuracy > lastAccuracy && !reducedMotion) accuracyPulse = 0f;
+            lastAccuracy = source.AverageAccuracy;
             UpdateLiveAccuracy();
             liveScore.text = Format(lastScore);
             liveScore.color = theme != null ? theme.ink : Color.white;
             PaintStars(liveStars, GetRating(source.AverageAccuracy, lastResolved), !reducedMotion);
+        }
+
+        if (liveAccuracy != null)
+        {
+            accuracyPulse = reducedMotion ? 1f : Mathf.Min(1f, accuracyPulse + Time.unscaledDeltaTime / .35f);
+            liveAccuracy.rectTransform.localScale = accuracyScale * (1f + .07f * Mathf.Sin(accuracyPulse * Mathf.PI));
         }
 
         if (reducedMotion)
@@ -160,7 +179,7 @@ public class ScoreDisplay : MonoBehaviour
         UpdateResultColors(eased);
         if (scoreRoll != null) scoreRoll.SetProgress(Mathf.RoundToInt(resultScore), progress);
         if (accuracyRoll != null && resultHasAccuracy) accuracyRoll.SetProgress(resultAccuracy, progress);
-        PaintStars(resultStars, reducedMotion ? resultRating : Mathf.Min(resultRating, Mathf.FloorToInt(progress * 6f)), !reducedMotion);
+        PaintStars(resultStars, reducedMotion ? resultRating : Mathf.Min(resultRating, Mathf.Floor(progress * 12f) * .5f), !reducedMotion);
         if (progress >= 1f)
             animatingResult = false;
     }
@@ -177,9 +196,14 @@ public class ScoreDisplay : MonoBehaviour
     private void UpdateLiveAccuracy()
     {
         if (liveAccuracy != null)
-            liveAccuracy.text = source != null && source.ResolvedObstacles > 0
-                ? Mathf.RoundToInt(source.AverageAccuracy * 100f) + "% ACCURACY"
+        {
+            bool hasAccuracy = source != null && source.ResolvedObstacles > 0;
+            float accuracy = hasAccuracy ? source.AverageAccuracy : 0f;
+            string tint = ColorUtility.ToHtmlStringRGB(GetAccuracyColor(accuracy));
+            liveAccuracy.text = hasAccuracy
+                ? "<color=#" + tint + ">" + Mathf.RoundToInt(accuracy * 100f) + "%</color> ACCURACY"
                 : "— ACCURACY";
+        }
     }
 
     public Color GetScoreColor(float score)
@@ -235,4 +259,5 @@ public class ScoreDisplay : MonoBehaviour
     }
 
 }
+
 

@@ -9,7 +9,7 @@ public class StartupFade : MonoBehaviour
     private void Awake()
     {
         // Block menu audio before its first Update, including during asset loading.
-        StudioSplash.Prepare();
+        StudioSplash.Prepare(!UiController.SkipStudioSplash);
         GetComponent<CanvasGroup>().alpha = 1;
         burst.Progress = 0;
         burst.SetVerticesDirty();
@@ -20,6 +20,11 @@ public class StartupFade : MonoBehaviour
         group.alpha = 1;
         burst.Progress = 0;
         yield return null;
+        if (UiController.SkipStudioSplash)
+        {
+            gameObject.SetActive(false);
+            yield break;
+        }
         var studio = gameObject.AddComponent<StudioSplash>();
         yield return studio.Play(preferences, burst);
         Destroy(studio);
