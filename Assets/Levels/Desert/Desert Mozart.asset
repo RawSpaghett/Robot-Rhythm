@@ -44,10 +44,6 @@ MonoBehaviour:
     Beat: 50
   - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
     Beat: 52
-  - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
-    Beat: 53.25
-  - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
-    Beat: 54.5
   - Type: {fileID: 11400000, guid: 56d1d929b40caf748be76a1945179db3, type: 2}
     Beat: 57.25
   - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
@@ -138,3 +134,7 @@ MonoBehaviour:
     Beat: 220.75
   - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
     Beat: 222.75
+  - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
+    Beat: 54
+  - Type: {fileID: 11400000, guid: 00df4632ec734b34db506406f381d8a1, type: 2}
+    Beat: 56
