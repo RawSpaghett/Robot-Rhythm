@@ -626,6 +626,8 @@ MonoBehaviour:
     FramesPerSecond: 12
   - Type: {fileID: 11400000, guid: 80691a8ae2c4a0745987bedccbc21f97, type: 2}
     Sprite: {fileID: 21300000, guid: 3047d8a513375d44d8226d6625dbeb9b, type: 3}
+    bobHeight: 0.12
+    bobCyclesPerBeat: 0.85
     UseAnimation: 0
     AnimationSheet:
       sheet: {fileID: 0}

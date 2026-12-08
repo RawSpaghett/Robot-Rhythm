@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mountain
   m_EditorClassIdentifier: Assembly-CSharp::BeatMap
   SongID: Mountain
-  SongLength: 150
+  SongLength: 147.2
   Bpm: 110
   FirstBeatOffset: 0
   BeatsPerMeasure: 8

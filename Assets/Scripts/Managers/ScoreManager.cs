@@ -57,10 +57,15 @@ public class ScoreManager: MonoBehaviour
 
     private void CompileScore(float accuracy, float multiplier)
     {
-        score += accuracy * PointsPerPerfectHazard * multiplier;
+        score += PointsForHit(accuracy, multiplier);
         // Keep bonus points out of accuracy so they do not inflate the star rating.
         totalAccuracy += accuracy;
         ResolvedObstacles++;
+    }
+
+    public static float PointsForHit(float accuracy, float multiplier)
+    {
+        return accuracy * PointsPerPerfectHazard * multiplier;
     }
 
     private void ResetScore()

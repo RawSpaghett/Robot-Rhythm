@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: High Volt Age
   m_EditorClassIdentifier: Assembly-CSharp::BeatMap
   SongID: IceLevel2
-  SongLength: 150
+  SongLength: 142.3
   Bpm: 85
   FirstBeatOffset: 0
   BeatsPerMeasure: 4

@@ -43,7 +43,7 @@ public static class LevelRecords
         float multiplier = ComboTracker.multiplierBase;
         for (int i = 0; i < obstacles; i++)
         {
-            if (hasCombo) multiplier = Mathf.Min(ComboTracker.maxMultiplier, multiplier + ComboTracker.multiplierStep);
+            if (hasCombo) multiplier = ComboTracker.NextMultiplier(multiplier, true);
             score += ScoreManager.PointsPerPerfectHazard * (hasCombo ? multiplier : 1f);
         }
         return score;

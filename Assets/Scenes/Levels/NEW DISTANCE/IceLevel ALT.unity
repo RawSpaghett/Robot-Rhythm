@@ -670,6 +670,8 @@ MonoBehaviour:
   levelSprites:
   - Type: {fileID: 11400000, guid: 80691a8ae2c4a0745987bedccbc21f97, type: 2}
     Sprite: {fileID: 21300000, guid: 69bc1755411f50540bc0fe1483028cb4, type: 3}
+    bobHeight: 0.09
+    bobCyclesPerBeat: 0.85
     UseAnimation: 0
     AnimationSheet:
       sheet: {fileID: 0}

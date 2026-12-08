@@ -27,8 +27,8 @@ public class LevelRecordResults : MonoBehaviour
         ResetMotion();
         ribbon.SetActive(result != null && result.perfectRun);
         bool hasRecord = result != null && result.record != null && result.record.completed;
-        SetRecordCard(bestScore, hasRecord, "BEST SCORE", hasRecord ? result.record.bestScore.ToString() : "");
-        SetRecordCard(bestAccuracy, hasRecord, "BEST ACCURACY", hasRecord ? Accuracy(result.record.bestAccuracy) : "");
+        SetResultRecord(bestScore, hasRecord, "BEST SCORE", hasRecord ? result.record.bestScore.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "");
+        SetResultRecord(bestAccuracy, hasRecord, "BEST ACCURACY", hasRecord ? Accuracy(result.record.bestAccuracy) : "");
         if(result == null || !result.saved)
         {
             announcement.text = "";
@@ -39,6 +39,14 @@ public class LevelRecordResults : MonoBehaviour
             result.newScore ? "NEW BEST SCORE!" : result.newAccuracy ? "NEW BEST ACCURACY!" : "";
         bool personalBest = !result.firstClear && (result.newScore || result.newAccuracy);
         if(result.perfectRun || personalBest) StartCoroutine(Celebrate(result.perfectRun));
+    }
+
+    private static void SetResultRecord(Text label, bool visible, string heading, string value)
+    {
+        if (label == null) return;
+        label.transform.parent.gameObject.SetActive(visible);
+        label.text = visible ? "<size=16><color=#74501E>" + heading +
+            "</color></size>   <size=22>" + value + "</size>" : "";
     }
 
     public static void SetRecordCard(Text label, bool visible, string heading, string value)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Desert Mozart
   m_EditorClassIdentifier: Assembly-CSharp::BeatMap
   SongID: desertNew
-  SongLength: 120
+  SongLength: 100.5
   Bpm: 134
   FirstBeatOffset: 0
   BeatsPerMeasure: 4

@@ -15,6 +15,11 @@ public class ComboTracker : MonoBehaviour
     public float Multiplier { get; private set; } = multiplierBase;
     public event UnityAction<float, float> OnScoreReady;
 
+    public static float NextMultiplier(float current, bool cleared)
+    {
+        return cleared ? Mathf.Min(maxMultiplier, current + multiplierStep) : multiplierBase;
+    }
+
     private void OnEnable()
     {
         ObstacleBase.OnObstacleResolved += HandleResolved;
@@ -42,7 +47,7 @@ public class ComboTracker : MonoBehaviour
         if (result == ObstacleResult.Success)
         {
             Count++;
-            Multiplier = Mathf.Min(maxMultiplier, Multiplier + multiplierStep);
+            Multiplier = NextMultiplier(Multiplier, true);
 
             Debug.Log("combo " + Count + ", x" + Multiplier);
             if (display != null) display.SetCombo(Count, Multiplier);

@@ -25,6 +25,8 @@ public class ObstacleSpawner : MonoBehaviour
     {
         public ObstacleType Type;
         public Sprite Sprite;
+        [Min(0f)] public float bobHeight;
+        [Min(0f)] public float bobCyclesPerBeat;
         [Tooltip("Enable a stage-specific loop. Off keeps this stage's static sprite, even if the prefab has an animation.")]
         public bool UseAnimation;
         public SpriteSheetSequence AnimationSheet = new SpriteSheetSequence();
@@ -60,6 +62,7 @@ public class ObstacleSpawner : MonoBehaviour
     {
         public Transform Transform;
         public float TargetBeat;
+        public ObstacleSprite Art;
         public ObstacleBase Obstacle;
     }
 
@@ -174,10 +177,11 @@ public class ObstacleSpawner : MonoBehaviour
             return;
         }
         GameObject instance = Instantiate(placement.Type.Prefab, transform);
-        ChangeSprite(instance, placement.Type);
+
 
         ActiveObstacle entry = new ActiveObstacle();
         entry.Transform = instance.transform;
+        entry.Art = ChangeSprite(instance, placement.Type);
         entry.TargetBeat = placement.Beat;
         entry.Obstacle = instance.GetComponent<ObstacleBase>();
         // Cue pictures have no ObstacleBase, so they don't count as hazards.
@@ -190,15 +194,15 @@ public class ObstacleSpawner : MonoBehaviour
     // A matching level entry owns both static art and animation for this spawn.
     // Unlisted obstacle types keep their prefab defaults.
     public bool hideObstacles = false;
-    private void ChangeSprite(GameObject instance, ObstacleType type)
+    private ObstacleSprite ChangeSprite(GameObject instance, ObstacleType type)
     {
         SpriteRenderer spriteRenderer = instance.GetComponent<SpriteRenderer>();
-        if (spriteRenderer == null || levelSprites == null) return;
+        if (spriteRenderer == null || levelSprites == null) return null;
 
         if (hideObstacles) //for brutal
         {
             spriteRenderer.enabled = false;
-            return; 
+            return null;
         }
         
         for (int i = 0; i < levelSprites.Length; i++)
@@ -226,8 +230,9 @@ public class ObstacleSpawner : MonoBehaviour
                     art.FramesPerSecond, art.UseAnimation);
                 if (art.UseAnimation) animation.enabled = true;
             }
-            return; // Configure one entry per obstacle type in each stage.
+            return art;
         }
+        return null;
     }
 
     private void MoveObstacles(float currentBeat, double currentTime)
@@ -241,7 +246,14 @@ public class ObstacleSpawner : MonoBehaviour
             if (active[i].Obstacle != null)
                 active[i].Obstacle.CheckForMiss(currentTime);
 
-            active[i].Transform.position = new Vector3(hitLineX + (active[i].TargetBeat - visualBeat) * distancePerBeat, groundY, 0f);
+            ObstacleSprite art = active[i].Art;
+            float height = groundY;
+            if (art != null && art.bobHeight > 0f)
+            {
+                float phase = (visualBeat - active[i].TargetBeat) * art.bobCyclesPerBeat;
+                height += art.bobHeight * Mathf.Sin(phase * 2f * Mathf.PI);
+            }
+            active[i].Transform.position = new Vector3(hitLineX + (active[i].TargetBeat - visualBeat) * distancePerBeat, height, 0f);
 
             if (beatsAway < -despawnBeats &&
                 (active[i].Obstacle == null || active[i].Obstacle.IsResolved))

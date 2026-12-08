@@ -12,13 +12,18 @@ public class ScoringGuide : MonoBehaviour
     [SerializeField] private UiTheme theme;
     private float points;
     private int hits;
+    private float totalAccuracy;
+    private float multiplier;
 
     private void OnEnable() => ResetExample();
 
     // This is a scoring example only. It never sends events to the game.
     public void AddHit(float accuracy)
     {
-        points += Mathf.Clamp01(accuracy) * ScoreManager.PointsPerPerfectHazard;
+        accuracy = Mathf.Clamp01(accuracy);
+        multiplier = ComboTracker.NextMultiplier(multiplier, accuracy > 0f);
+        points += ScoreManager.PointsForHit(accuracy, multiplier);
+        totalAccuracy += accuracy;
         hits++;
         Refresh();
     }
@@ -27,12 +32,14 @@ public class ScoringGuide : MonoBehaviour
     {
         points = 0f;
         hits = 0;
+        multiplier = ComboTracker.multiplierBase;
+        totalAccuracy = 0f;
         Refresh();
     }
 
     private void Refresh()
     {
-        float accuracy = hits > 0 ? points / (hits * ScoreManager.PointsPerPerfectHazard) : 0f;
+        float accuracy = hits > 0 ? totalAccuracy / hits : 0f;
         exampleScore.text = Mathf.RoundToInt(points).ToString();
         exampleAccuracy.text = hits > 0 ? Mathf.RoundToInt(accuracy * 100f) + "%" : "--";
         exampleHits.text = hits + " HAZARDS";
